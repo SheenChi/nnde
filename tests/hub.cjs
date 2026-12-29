@@ -75,3 +75,93 @@ assert.equal(a.events.find((e) => e.op === "特征汇合").inputs.length, 2);
 console.log(
   "Independent names, nested config, residuals, attention, gates, dependency order OK",
 );
+
+// A repository ID and its URL must resolve to the same revision. Network
+// failures can use a reviewed recording, never a different branch or repo.
+async function checkImports() {
+  const id = "acme/sound";
+  const revision = "a".repeat(40);
+  const other = "b".repeat(40);
+  const entries = [{ id, revision }];
+  let requests = [];
+  let respond;
+  const context = {
+    TextDecoder,
+    AbortController,
+    setTimeout,
+    clearTimeout,
+    document: {
+      getElementById: () => ({ textContent: JSON.stringify(entries) }),
+    },
+    fetch: async (url, options) => {
+      requests.push(url);
+      assert.equal(options.credentials, "omit");
+      return respond(url, options);
+    },
+  };
+  const importer = vm.runInNewContext(js + "\n;hub", context);
+  const run = (input, signal = new AbortController().signal) =>
+    importer.fetchModel(input, signal);
+  const homepage = "https://huggingface.co/" + id;
+  for (const input of [id, homepage, homepage + "/tree/" + revision]) {
+    respond = () => Response.json({ sha: revision });
+    const current = await run(input);
+    assert.equal(current.snapshot.revision, revision);
+    assert.equal(current.offline, false);
+    respond = () => {
+      throw new TypeError("unreachable");
+    };
+    const archived = await run(input);
+    assert.equal(archived.snapshot.id, id);
+    assert.equal(archived.offline, true);
+  }
+  assert.equal(requests.length, 6);
+  for (const input of [
+    "another/sound",
+    homepage + "/tree/dev",
+    homepage + "/tree/" + other,
+  ])
+    await assert.rejects(run(input), /config.json.*Browser/);
+  const controller = new AbortController();
+  controller.abort();
+  await assert.rejects(run(id, controller.signal), { name: "AbortError" });
+  respond = () => new Response(null, { status: 403 });
+  await assert.rejects(run(id), /config.json.*403/);
+  // A newer main must take the live metadata path even with an archive.
+  const index = "model.safetensors.index.json";
+  respond = (url) => {
+    if (url.includes("/api/models/"))
+      return Response.json({ sha: other, siblings: [{ rfilename: index }] });
+    assert.ok(url.includes("/raw/" + other + "/"));
+    return Response.json(
+      url.endsWith(index) ? { weight_map: { "x.weight": "shard" } } : {},
+    );
+  };
+  assert.equal((await run(id)).weights["x.weight"], "shard");
+  await assert.rejects(
+    run(homepage + "/tree/" + revision),
+    /Revision mismatch/,
+  );
+  for (const status of [200, 206]) {
+    respond = (url) => {
+      if (url.includes("/api/models/"))
+        return Response.json({
+          sha: other,
+          siblings: [{ rfilename: "model.safetensors" }],
+        });
+      if (url.endsWith("config.json")) return Response.json({});
+      return new Response(null, {
+        status,
+        headers: { "Content-Range": "bytes 9-16/99" },
+      });
+    };
+    await assert.rejects(run(id), /文件头/);
+  }
+  console.log(
+    "Hub identity, offline trace, permissions, cancellation, revision and byte ranges OK",
+  );
+}
+checkImports().catch((error) => {
+  console.error(error);
+  process.exitCode = 1;
+});
