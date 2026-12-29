@@ -18,25 +18,60 @@ const hub = (() => {
       throw Error("请输入公开模型主页地址或组织名/模型名");
     return { id: match[1] + "/" + match[2], revision: match[3] || "main" };
   }
+  const message = (en, zh) =>
+    typeof locale === "undefined" || locale.en() ? en : zh;
+  const sha = /^[a-f0-9]{40}$/;
+  function snapshot(request, revision, entries) {
+    const target = revision || request.revision;
+    const hits = entries.filter(
+      (r) =>
+        r.id === request.id &&
+        sha.test(r.revision) &&
+        (r.revision === target || (!revision && target === "main")),
+    );
+    return hits.length === 1 ? hits[0] : null;
+  }
   async function fetchModel(input, signal, progress = () => {}) {
     const { id, revision } = repo(input);
     const audit = [];
+    const archive =
+      typeof document !== "undefined" &&
+      document.getElementById("hubSnapshots");
+    const entries = archive ? JSON.parse(archive.textContent) : [];
+    const request = { id, revision };
+    const fallback = snapshot(request, null, entries);
     async function get(url, limit = 1024 * 1024, range = null) {
       signal.throwIfAborted();
       const ctl = new AbortController();
       const cancel = () => ctl.abort();
       signal.addEventListener("abort", cancel, { once: true });
-      const timer = setTimeout(cancel, 18000);
+      const timer = setTimeout(
+        cancel,
+        fallback && url.startsWith(origin + "api/") ? 5000 : 18000,
+      );
       try {
         const res = await fetch(url, {
           credentials: "omit",
+          cache: "no-store",
           referrerPolicy: "no-referrer",
           signal: ctl.signal,
           headers: range ? { Range: "bytes=" + range } : {},
         });
-        if (!res.ok || (range && res.status !== 206)) {
+        if (!res.ok) {
           ctl.abort();
-          throw Error(range ? "仓库未允许仅读取文件头" : "HTTP " + res.status);
+          throw Object.assign(Error("HTTP " + res.status), {
+            status: res.status,
+          });
+        }
+        if (
+          range &&
+          (res.status !== 206 ||
+            !res.headers
+              .get("Content-Range")
+              ?.startsWith("bytes " + range + "/"))
+        ) {
+          ctl.abort();
+          throw Error("仓库未允许仅读取文件头");
         }
         const reader = res.body.getReader();
         let length = 0;
@@ -51,6 +86,8 @@ const hub = (() => {
           }
           chunks.push(value);
         }
+        if (range && length !== limit)
+          throw Error(message("Truncated Safetensors header", "文件头不完整"));
         audit.push({ url, bytes: length, range });
         const bytes = new Uint8Array(length);
         let start = 0;
@@ -59,6 +96,21 @@ const hub = (() => {
           start += chunk.length;
         }
         return range ? bytes : new TextDecoder().decode(bytes);
+      } catch (error) {
+        signal.throwIfAborted();
+        if (error.name === "AbortError" || error.name === "TypeError")
+          throw Object.assign(
+            Error(
+              error.name === "AbortError"
+                ? message("Request timed out", "读取超时")
+                : message(
+                    "Browser could not reach the Hub. Check network or browser restrictions.",
+                    "浏览器无法连接模型仓库，请检查网络或浏览器访问限制。",
+                  ),
+            ),
+            { unavailable: true },
+          );
+        throw error;
       } finally {
         clearTimeout(timer);
         signal.removeEventListener("abort", cancel);
@@ -73,8 +125,9 @@ const hub = (() => {
       }
     };
     progress("读取模型配置和文件清单…");
-    const api = await optional(async () =>
-      JSON.parse(
+    let api;
+    try {
+      api = JSON.parse(
         await get(
           origin +
             "api/models/" +
@@ -82,16 +135,37 @@ const hub = (() => {
             (revision === "main" ? "" : "/revision/" + revision),
           4 * 1024 ** 2,
         ),
-      ),
-    );
-    const rev = /^[a-f0-9]{40}$/.test(api?.sha) ? api.sha : revision;
+      );
+    } catch (error) {
+      signal.throwIfAborted();
+      if (
+        fallback &&
+        (error.unavailable || error.status === 429 || error.status >= 500)
+      )
+        return { snapshot: fallback, offline: true };
+      // Some repositories expose raw files without an accessible listing.
+    }
+    const pinned = sha.test(api?.sha) ? api.sha : null;
+    if (sha.test(revision) && pinned && revision !== pinned)
+      throw Error(message("Revision mismatch", "模型版本不符"));
+    const saved = pinned && snapshot(request, pinned, entries);
+    if (saved) return { snapshot: saved, offline: false };
+    const rev = pinned || revision;
     const base = origin + id + "/raw/" + rev + "/";
     const files = new Set((api?.siblings || []).map((x) => x.rfilename));
-    const config = await optional(async () =>
-      JSON.parse(await get(base + "config.json")),
-    );
-    if (!config)
-      throw Error("无法读取 config.json，请检查公开模型地址、网络和访问权限。");
+    let config;
+    try {
+      config = JSON.parse(await get(base + "config.json"));
+      if (!config || typeof config !== "object" || Array.isArray(config))
+        throw new SyntaxError();
+    } catch (error) {
+      signal.throwIfAborted();
+      const detail =
+        error instanceof SyntaxError
+          ? message("Invalid JSON", "JSON 格式无效")
+          : error.message;
+      throw Error("config.json · " + detail);
+    }
     async function source() {
       const modelType = config.model_type;
       if (!part.test(modelType) || typeof modelType !== "string") return null;
@@ -165,9 +239,9 @@ const hub = (() => {
           (f) => files.has(f),
         ) || (!files.size ? "model.safetensors.index.json" : null);
       if (file) {
-        const idx = await optional(async () =>
-          JSON.parse(await get(base + file, 12 * 1024 ** 2)),
-        );
+        const read = async () =>
+          JSON.parse(await get(base + file, 12 * 1024 ** 2));
+        const idx = files.size ? await read() : await optional(read);
         if (idx?.weight_map) return { file, weights: idx.weight_map };
       }
       if (files.size && !files.has("model.safetensors")) return null;
@@ -182,7 +256,10 @@ const hub = (() => {
       return { file: "model.safetensors · 仅文件头", weights: header };
     }
     progress("读取权重目录并静态分析公开源码…");
-    const [idx, src] = await Promise.all([optional(index), optional(source)]);
+    const [idx, src] = await Promise.all([
+      files.size ? index() : optional(index),
+      optional(source),
+    ]);
     signal.throwIfAborted();
     if (!idx)
       throw Error(
@@ -371,7 +448,52 @@ const hub = (() => {
               ctl.signal,
               (msg) => (status.textContent = msg),
             );
-            doc = hfGraph(data);
+            if (data.snapshot) {
+              const entry = data.snapshot;
+              const stream = new Blob([
+                Uint8Array.from(atob(entry.payload), (c) => c.charCodeAt(0)),
+              ])
+                .stream()
+                .pipeThrough(new DecompressionStream("gzip"));
+              doc = await new Response(stream).json();
+              ctl.signal.throwIfAborted();
+              if (
+                doc.name !== entry.id ||
+                doc.sourceKind !== "meta" ||
+                doc.forward?.revision !== entry.revision ||
+                !doc.forward.complete
+              )
+                throw Error(message("Invalid trace archive", "追踪记录不匹配"));
+              const label =
+                (data.offline
+                  ? message("Offline recording", "离线记录")
+                  : message("Recorded Forward", "已录制前向")) +
+                " · " +
+                entry.revision.slice(0, 12);
+              doc.engine = label;
+              doc.forward.notes.unshift(
+                label +
+                  (data.offline
+                    ? message(
+                        " · Hub version not verified",
+                        " · 未核对线上版本",
+                      )
+                    : ""),
+              );
+              const previous = records.findIndex(
+                (r) =>
+                  r.name === doc.name &&
+                  r.engine === label &&
+                  r.forward?.revision === entry.revision,
+              );
+              if (previous >= 0) {
+                selectFile(previous);
+                resetCatalog();
+                dialog.close();
+                status.textContent = "";
+                return;
+              }
+            } else doc = hfGraph(data);
           } catch (error) {
             if (!local || ctl.signal.aborted) throw error;
             doc = await readCatalog(
@@ -432,7 +554,7 @@ const hub = (() => {
       }
     };
   }
-  return { init, repo, fetchModel };
+  return { init, repo, fetchModel, snapshot };
 })();
 
 // Static evidence is kept distinct from collected activations in the inspector.
