@@ -24,6 +24,8 @@ license: mit
 
 # NNDE · Neural Network Dataflow Explorer
 
+[GitHub](https://github.com/SheenChi/nnde) · [English walkthrough](https://github.com/SheenChi/nnde/blob/main/docs/tour.md) · [中文演示](https://github.com/SheenChi/nnde/blob/main/docs/tour.zh.md)
+
 See how data flows through a neural network, from input to output. Open an ONNX file, a PyTorch trace or a Hugging Face repository. Explore dependencies, expand blocks and inspect operator inputs and outputs. Switch between English and Chinese with the language button.
 
 Choose the ONNX example for a local forward pass with synthetic weights and inputs. Expand the repeated block to follow two parallel projections, their product and the residual addition. Select a shared link to choose a branch, or pin a tensor while exploring other layers.

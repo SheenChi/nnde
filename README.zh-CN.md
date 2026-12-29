@@ -1,6 +1,6 @@
 # NNDE · Neural Network Dataflow Explorer
 
-[English](README.md) · [观看完整演示](docs/demo.zh.mp4) · [分章跟练](docs/tour.zh.md) · [开发与发布](docs/git.md) · [MIT](LICENSE)
+**[在线体验](https://huggingface.co/spaces/sheenchi/nnde)** · [English](README.md) · [观看完整演示](docs/demo.zh.mp4) · [分章跟练](docs/tour.zh.md) · [开发与发布](docs/git.md) · [MIT](LICENSE)
 
 **在模型结构图上，看数据怎样从输入流到输出。**
 
