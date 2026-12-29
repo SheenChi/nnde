@@ -4,9 +4,13 @@
 
 NNDE is an interactive neural network visualizer for PyTorch and ONNX. Use the browser-based ONNX viewer to run inference, explore a PyTorch execution trace, or inspect a Hugging Face model graph before downloading weights. Tensor Diff compares intermediate outputs across runtimes.
 
-**[Try the live demo](https://huggingface.co/spaces/sheenchi/nnde)** · [Watch the English demo](docs/demo.mp4) · [Follow along](docs/tour.md) · [中文说明](README.zh-CN.md) · [中文视频](docs/demo.zh.mp4) · [MIT](LICENSE)
+**[Try the live demo](https://huggingface.co/spaces/sheenchi/nnde)** · [Watch in English](#video-demo) · [Follow along](docs/tour.md) · [中文说明](README.zh-CN.md) · [中文视频](README.zh-CN.md#中文演示) · [MIT](LICENSE)
 
-[![Trace both branches of a gated block in the English viewer](docs/tour.png)](docs/demo.mp4)
+## Video demo
+
+https://github.com/user-attachments/assets/7aafedce-4adb-415f-a592-05374c002614
+
+[English captions](docs/tour.en.srt) · [Download 1080p](https://raw.githubusercontent.com/SheenChi/nnde/main/docs/demo.mp4) · [Offline viewer](https://github.com/SheenChi/nnde/releases/latest)
 
 ## Try the offline viewer
 
