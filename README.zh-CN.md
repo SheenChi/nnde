@@ -1,6 +1,6 @@
 # NNDE · Neural Network Dataflow Explorer
 
-**[在线体验](https://huggingface.co/spaces/sheenchi/nnde)** · [English](README.md) · [观看完整演示](docs/demo.zh.mp4) · [分章跟练](docs/tour.zh.md) · [开发与发布](docs/git.md) · [MIT](LICENSE)
+**[在线体验](https://huggingface.co/spaces/sheenchi/nnde)** · [English](README.md) · [观看完整演示](#中文演示) · [分章跟练](docs/tour.zh.md) · [开发与发布](docs/git.md) · [MIT](LICENSE)
 
 **在模型结构图上，看数据怎样从输入流到输出。**
 
@@ -8,7 +8,11 @@ NNDE 是面向 PyTorch 和 ONNX 的神经网络可视化调试工具。用浏览
 
 给模型一组输入，先看整张图，再跟着高亮经过每一层。想知道某个模块里算了什么，就在原图展开它。点一条连线可以找到张量的来源和去向，选中算子可以对照输入、输出和形状变化。
 
-[![展开第一个重复块，跟随同一个输入经过两条分支，在乘法处汇合](docs/tour.zh.png)](docs/demo.zh.mp4)
+## 中文演示
+
+https://github.com/user-attachments/assets/ba8672e5-530f-42a1-b6bd-f9b7e065be65
+
+[中文字幕](docs/tour.zh.srt) · [下载 1080p 高清版](https://raw.githubusercontent.com/SheenChi/nnde/main/docs/demo.zh.mp4) · [离线查看器](https://github.com/SheenChi/nnde/releases/latest)
 
 ## 先跑一遍
 
