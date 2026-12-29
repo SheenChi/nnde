@@ -1,0 +1,390 @@
+[
+  {
+    "repo": "AliMokh/inklab-mnist-cnn",
+    "rev": "249eb1ff65fd64230185e7ae61ffc3f446085f29",
+    "library": "pytorch",
+    "file": "model.safetensors",
+    "weights": 10,
+    "sources": [
+      {
+        "file": "network.py",
+        "sha256": "2578c322977a6545dfd73e9caf5b5a18e7e3803c39ab5a8e0c4768cccd78a1fa"
+      }
+    ],
+    "entry": "InkNet",
+    "inputs": [
+      [
+        1,
+        1,
+        28,
+        28
+      ]
+    ],
+    "kwargs": {}
+  },
+  {
+    "repo": "Acciolyyy/lenet5-mnist-unb",
+    "rev": "6705864693de035b17c7f391976d9cb42a7b767c",
+    "library": "pytorch",
+    "file": "model.safetensors",
+    "weights": 10,
+    "sources": [
+      {
+        "file": "lenet5.py",
+        "sha256": "a0fd1b2a9ed6ed220825c7dd0a25b537d2206a59e97c46dfc25b3d847df1d3f6"
+      }
+    ],
+    "entry": "LeNet5",
+    "inputs": [
+      [
+        1,
+        1,
+        28,
+        28
+      ]
+    ],
+    "kwargs": {}
+  },
+  {
+    "repo": "MHkhan50/ptbxl-ecg-resnet",
+    "rev": "70d04a18567639d9a0a1c9894b5719e8770d99df",
+    "library": "pytorch",
+    "file": "resnet_s23_best.pt",
+    "weights": 56,
+    "sources": [
+      {
+        "file": "model.py",
+        "sha256": "9ea9e79807958f3024a4c023297250dd530f96456a9825596779667559bc2e55"
+      }
+    ],
+    "entry": "ECGResNet",
+    "inputs": [
+      [
+        1,
+        12,
+        1024
+      ]
+    ],
+    "kwargs": {}
+  },
+  {
+    "repo": "rishsoraganvi/ecg-lead-generator",
+    "rev": "cc3cdd329b5f478c6aa3ce92e0508e3b6f7376da",
+    "library": "pytorch",
+    "file": "model.safetensors",
+    "weights": 160,
+    "sources": [
+      {
+        "file": "model.py",
+        "sha256": "91add5bd292ad6f7db0a2d673566c4ff9c77a8cb0d7f408a9f39fff29bf7d502"
+      }
+    ],
+    "entry": "LeadGenerator",
+    "inputs": [
+      [
+        1,
+        7,
+        2500
+      ],
+      [
+        1,
+        1024
+      ]
+    ],
+    "kwargs": {},
+    "variants": [
+      [
+        [
+          1,
+          7,
+          2497
+        ],
+        [
+          1,
+          1024
+        ]
+      ],
+      [
+        [
+          1,
+          7,
+          2498
+        ],
+        [
+          1,
+          1024
+        ]
+      ],
+      [
+        [
+          1,
+          7,
+          2499
+        ],
+        [
+          1,
+          1024
+        ]
+      ],
+      [
+        [
+          1,
+          7,
+          2501
+        ],
+        [
+          1,
+          1024
+        ]
+      ],
+      [
+        [
+          1,
+          7,
+          2502
+        ],
+        [
+          1,
+          1024
+        ]
+      ],
+      [
+        [
+          1,
+          7,
+          2503
+        ],
+        [
+          1,
+          1024
+        ]
+      ],
+      [
+        [
+          1,
+          7,
+          2504
+        ],
+        [
+          1,
+          1024
+        ]
+      ],
+      [
+        [
+          1,
+          7,
+          2505
+        ],
+        [
+          1,
+          1024
+        ]
+      ],
+      [
+        [
+          1,
+          7,
+          2506
+        ],
+        [
+          1,
+          1024
+        ]
+      ],
+      [
+        [
+          1,
+          7,
+          2507
+        ],
+        [
+          1,
+          1024
+        ]
+      ],
+      [
+        [
+          1,
+          7,
+          2508
+        ],
+        [
+          1,
+          1024
+        ]
+      ],
+      [
+        [
+          1,
+          7,
+          2509
+        ],
+        [
+          1,
+          1024
+        ]
+      ],
+      [
+        [
+          1,
+          7,
+          2510
+        ],
+        [
+          1,
+          1024
+        ]
+      ],
+      [
+        [
+          1,
+          7,
+          2511
+        ],
+        [
+          1,
+          1024
+        ]
+      ],
+      [
+        [
+          1,
+          7,
+          2512
+        ],
+        [
+          1,
+          1024
+        ]
+      ]
+    ]
+  },
+  {
+    "repo": "olaverse/prism-denoiser",
+    "rev": "1c173a3881bb9f629398606f5e7150302aaddae3",
+    "library": null,
+    "file": "pytorch_model.pt",
+    "weights": 106,
+    "sources": [
+      {
+        "file": "model.py",
+        "sha256": "fab88be191e46401af6391be50eee97a5000e81f9164fd5877d9d2e212ec3613"
+      }
+    ],
+    "entry": "UNet",
+    "inputs": [
+      [
+        1,
+        3,
+        32,
+        32
+      ]
+    ],
+    "kwargs": {}
+  },
+  {
+    "repo": "ArjyaDutta-IITM/dlp-nppe3-denoise-sr-x4",
+    "rev": "cdde94f3293d9d177b0d4fe379828e6b3a2a1a7f",
+    "library": null,
+    "file": "model.safetensors",
+    "weights": 479,
+    "sources": [
+      {
+        "file": "model_arch.py",
+        "sha256": "5e06b7d81c29f82cb8bb101333561fb897e33ad6900f32dec3537fbe497570d9"
+      }
+    ],
+    "entry": "LLSRNet",
+    "inputs": [
+      [
+        1,
+        3,
+        32,
+        32
+      ]
+    ],
+    "kwargs": {
+      "cfg": {
+        "namespace": {
+          "width": 64,
+          "enc_blocks": [
+            2,
+            2,
+            4
+          ],
+          "mid_blocks": 6,
+          "dec_blocks": [
+            2,
+            2,
+            2
+          ],
+          "ca_reduction": 16,
+          "res_scale": 1.0,
+          "sr_blocks": 12,
+          "scale": 4
+        }
+      },
+      "mean": [
+        0.11589723825454712,
+        0.11678755283355713,
+        0.11021064221858978
+      ],
+      "std": [
+        0.0943046510219574,
+        0.10271938145160675,
+        0.09245342761278152
+      ]
+    }
+  },
+  {
+    "repo": "hance-ai/descript-audio-codec-44khz",
+    "rev": "d89f43f9ddec0263e06491282fe51f56ab039923",
+    "library": null,
+    "file": "model.safetensors",
+    "weights": 301,
+    "entry": null
+  },
+  {
+    "repo": "sayed99/Image-Debluring",
+    "rev": "61d360d27ac11ba1c483ce019bbc605630122d57",
+    "library": null,
+    "file": "NAFNET/experiments/pretrained_models/NAFNet-REDS-width64.pth",
+    "weights": 664,
+    "sources": [
+      {
+        "file": "NAFNET/basicsr/models/archs/arch_util.py",
+        "sha256": "5a11af2e7c2d7a7b57c1fbd7e19cf0a50b4b4e8c7ae7dd203a915d7a707e7005"
+      },
+      {
+        "file": "NAFNET/basicsr/models/archs/NAFNet_arch.py",
+        "sha256": "01b22270cc93f1bb90c0e3e4490e98b023fcf73f8552860b4a9ee880ce5c6967"
+      }
+    ],
+    "entry": "NAFNet",
+    "inputs": [
+      [
+        1,
+        3,
+        32,
+        32
+      ]
+    ],
+    "kwargs": {
+      "width": 64,
+      "enc_blk_nums": [
+        1,
+        1,
+        1,
+        28
+      ],
+      "dec_blk_nums": [
+        1,
+        1,
+        1,
+        1
+      ],
+      "middle_blk_num": 1
+    }
+  }
+]

@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none';script-src 'unsafe-inline' 'wasm-unsafe-eval' blob:;style-src 'unsafe-inline';img-src blob: data:;connect-src blob: https://huggingface.co https://*.hf.co https://api.github.com https://raw.githubusercontent.com;worker-src blob:">
+<meta name="description" content="NNDE is a neural network visualizer and ONNX viewer. Explore model graphs, follow PyTorch tensor traces and compare intermediate outputs layer by layer.">
+<title>NNDE · Neural Network Dataflow Explorer</title>
+<style>@@ui.css@@</style>
+</head>
+<body>
+<header>
+<button class="brand" id="startPage" title="返回首页" aria-label="返回首页"><svg width="31" height="31" viewBox="0 0 36 36"><rect width="36" height="36" rx="10" fill="#126a58"/><path d="M9 10H14Q18 10 18 15V21Q18 26 22 26H27M9 26H14Q18 26 18 21V15Q18 10 22 10H27" stroke="white" stroke-width="2.5" fill="none"/><g fill="#ceffae"><circle cx="9" cy="10" r="3.2"/><circle cx="27" cy="26" r="3.2"/></g><g fill="white"><circle cx="9" cy="26" r="3.2"/><circle cx="27" cy="10" r="3.2"/></g></svg>NNDE</button>
+<div class="divider"></div><select id="file" aria-label="切换项目记录"></select><div id="quick" aria-label="常用模型"></div><span id="engine" class="mono"></span><span class="flex"></span>
+<div class="prefs">
+<button id="language" title="切换到中文" aria-label="切换到中文">ZH</button>
+<button id="appearance" popovertarget="themes" title="画布设置" aria-label="画布设置"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 010 18Z" fill="currentColor"/></svg></button>
+</div>
+<div id="themes" popover>
+<b>画布背景</b><div class="swatches"><button data-theme="mist"><i></i>雾蓝</button><button data-theme="paper"><i></i>纯白</button><button data-theme="sand"><i></i>暖沙</button><button data-theme="night"><i></i>深夜</button></div>
+<label><input id="dots" type="checkbox" checked>显示点阵</label>
+<label><input id="panWheel" type="checkbox">双指滚动平移</label>
+<p>捏合缩放，拖动平移。按 0 适配全图，按 1 回到 100%。</p>
+</div>
+<button id="shapes" class="dark" hidden>逐层维度</button><button id="guide" title="快捷键与说明">使用说明</button>
+<button id="export">导出全景图</button>
+<button id="hubOpen">Hugging Face</button>
+<button id="import" class="dark">打开 ONNX / JSON</button>
+<input hidden id="upload" type="file" accept=".json,.onnx">
+</header>
+<div id="landing" hidden>
+<div>
+<div class="welcome">
+<div class="eyebrow">NEURAL NETWORK DATAFLOW EXPLORER</div>
+<h1>在模型结构图上看数据流</h1>
+<p>从输入到输出，跟随数据经过每一层。展开任意模块，查看内部计算和张量变化。</p>
+<button id="explore" class="dark"><svg width="15" height="15" viewBox="0 0 16 16"><path fill="currentColor" d="M3 1.5v13L14 8Z"/></svg>运行 ONNX 示例</button>
+<button id="tryTorch">查看 PyTorch 记录</button>
+<button id="resume" hidden>返回当前模型</button>
+<div class="startLinks"><button id="choose">打开 ONNX / JSON</button><button id="hubChoose">从 Hugging Face 加载</button></div>
+<small>可拖入本地文件，解析和推理均在浏览器中完成。</small>
+<button class="bare" id="example">试用残差模型</button>
+</div>
+<button id="preview" aria-label="运行分层示例">
+<span class="previewHead"><b>分层示例</b><code>ONNX · 24 ops</code></span>
+<svg viewBox="0 0 348 350" width="100%" aria-hidden="true" font-size="13" text-anchor="middle" fill="currentColor">
+<defs><marker id="tip" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L8 4L0 8Z" fill="#5374c8"/></marker></defs>
+<rect x="7" y="58" width="334" height="226" rx="16" fill="var(--frame)" stroke="var(--outline)"/>
+<g stroke="#5374c8" fill="none" marker-end="url(#tip)" stroke-width="1.8">
+<path d="M174 33V86"/>
+<path d="M174 85H93V108"/><path d="M174 85H255V108"/>
+<path d="M93 152V183H155"/><path d="M255 152V183H193"/>
+<path d="M174 201V218"/><path d="M174 245V255"/>
+<path d="M174 47H328V266H188"/><path d="M174 279V312"/>
+</g>
+<g fill="var(--panel)" stroke="var(--outline)">
+<rect x="84" y="2" width="180" height="31" rx="9"/>
+<rect x="27" y="109" width="132" height="43" rx="9"/>
+<rect x="189" y="109" width="132" height="43" rx="9"/>
+<rect x="110" y="218" width="128" height="27" rx="8"/>
+<rect x="84" y="313" width="180" height="31" rx="9"/>
+</g>
+<g font-weight="600"><text x="174" y="22">8 → 16 · MatMul</text>
+<text x="93" y="128">MatMul → ReLU</text><text x="255" y="128">MatMul → Sigmoid</text>
+<text x="174" y="236">32 → 16</text><text x="174" y="333">16 → 4 · Softmax</text></g>
+<g font-size="11" fill="var(--secondary)"><text x="93" y="143">1 × 32</text><text x="255" y="143">1 × 32</text><text x="65" y="81">重复块 × 3</text><text x="287" y="256">残差</text></g>
+<g fill="#2856ca"><circle cx="174" cy="85" r="4"/><circle cx="174" cy="47" r="4"/><circle cx="174" cy="183" r="17"/><circle cx="174" cy="267" r="12"/></g>
+<g fill="white" font-size="19"><text x="174" y="189">×</text><text x="174" y="273">+</text></g>
+</svg>
+<span>点击 ＋ 展开模块，选择连线查看实测值</span>
+</button>
+<section id="gallery"><div class="gxTitle"><b>模型示例</b><span>离线记录 · 无需下载权重</span></div><div id="gxList"></div></section>
+</div></div>
+<div id="shell">
+<nav><div class="navhead"><b>模型结构</b><button class="bare" id="fold">折叠</button></div>
+<div id="searchbox"><span id="searchIcon"></span><input id="search" placeholder="查找层、算子或 #事件" type="search" aria-label="查找层、算子或事件"></div>
+<div id="moduleList"></div><div id="summary"></div></nav>
+<main>
+<div class="toolbar"><button id="left" title="切换模块树"></button>
+<button id="run" class="dark" hidden>▶ 运行推理</button><button id="reset" title="收起细节，恢复输入到输出的总览">模型总览</button><button id="home" title="适配所有已展开的节点">适配全图</button><button id="fullExtent" hidden>全部节点</button><button id="names" title="在语义标题与原始名称之间切换" aria-pressed="false">显示原名</button><button id="forward" title="定位当前前向调用">定位调用</button><button id="annotate" hidden>示例注释</button><span class="flex"></span>
+<select id="pass" aria-label="定位前向调用"></select><button id="right" title="切换详情"></button></div>
+<div id="coverage" hidden></div><div role="navigation" id="stages" hidden></div><div id="trail"></div><div id="view">
+<svg id="graph" xmlns="http://www.w3.org/2000/svg" width="100%" height="100%" aria-label="模型结构与张量数据流"></svg>
+<button id="pin" hidden></button><svg id="mini" aria-label="全图导航"></svg>
+<div id="floating"><div class="controls"><button id="minus" title="缩小"></button><input id="scale" type="range" min="0" max="1000" aria-label="画布缩放"><button id="plus" title="放大"></button><button id="fit" title="适配全部节点"></button><button id="one" title="实际大小">1:1</button><button id="locate" title="定位选中层"></button><button id="axis" title="切换流向"></button><button id="full" title="切换全屏画布"></button></div></div>
+</div><footer><div id="narration" hidden aria-live="polite"></div><div class="row"><button id="prev" title="上一个可见步骤"></button><button id="play">播放数据流</button><button id="next" title="下一个可见步骤"></button><span id="progress"></span><div id="timeline"></div><span id="event"></span></div></footer></main>
+<aside><div id="location"></div><div id="scenarioPanel" hidden></div><div id="controlPanel" hidden></div><details id="evidence" hidden><summary></summary><div id="evidenceBody"></div></details><section id="diffDock" hidden></section><section id="debugDock" hidden></section><div id="inspect"></div></aside>
+</div>
+<dialog id="manual"><button class="bare" id="close" style="float:right">关闭 ×</button>
+<h2>在结构图上追踪数据</h2>
+<p>点「开始调试」或选中算子，按 [ 和 ] 查看上一步和下一步。用「来源」和「流向」沿张量依赖跳转。切换输入、输出端口可查看不同分支。ONNX 重跑后，数值对比以同一模型上次成功的推理为准。</p>
+<p>总览默认显示自动识别的语义标题，「显示原名」可对照实际路径或算子名。紫色 × N 表示重复结构，内部色块是首层计算摘要，⊕ 表示残差候选。点击色块可定位原图中的计算，虚线提示掩码或位置等辅助数据。点击节点上的 ＋ 或双击节点，计算会在原地展开。带边框的区域就是父模块。点击 − 收起，点「适配全图」保留展开状态，点「模型总览」恢复输入到输出的初始布局。上方路径可定位父层，右侧位置图可跳转到其他阶段。重复调用的模块列表以分支内第一次调用为例，可从下拉菜单切换调用。左侧模块树会在同一张图上展开到目标层。</p>
+<p>ONNX 箭头来自图中声明的张量依赖。Hugging Face 静态图以配置、权重路径及可匹配的源码推断主数据流，箭头和形状不代表实际执行。蓝色为选中步骤的输入，青色为输出。播放时高亮当前计算，浅色轮廓标出所在模块。点击连线可切换它传递的张量。「追踪张量」会在图上高亮相关路径，按 Esc 可解除追踪。+N 表示还有 N 份张量。右侧可同时查看模块参数、张量切片和执行位置。</p>
+<p>滚轮或捏合缩放，拖动画布平移。在画布设置中可把双指滚动改为平移。按 0 适配全图，按 1 回到 100%。点缩放百分比适配全部已展开的节点。点击缩略图跳到相应区域。按 / 搜索，方向键按图中顺序移动，空格播放或暂停。播放沿张量依赖逐级点亮节点，独立分支可以同时高亮。点下方分支名暂停并切换讲解，左右键逐级查看，按 Esc 结束讲解。选中展开的模块时只播放它的内部，选中普通节点时从这里向下游播放。时间间隔不代表耗时。没有箭头的两步没有记录到直接依赖。</p>
+<p>重复结构可单独展开一次调用或某一层。按 Esc 收起所在组。编号从 1 起，代码路径从 0 起。已注册但未捕获调用的模块只显示静态参数。值来自记录的切片与采样。未采集的路径、普通 Python 对象和部分融合运算内部无法还原。</p>
+<p>拖入 ONNX 静态模型或 v2 JSON 记录，导出图保留当前展开状态。打开 ONNX 后点「运行推理」，填写模型输入或加载 NPY / NPZ。运行后点算子查看各端口的实测值，点张量翻页查看。仅采集主图，未展开控制流子图或融合算子的内部。JSON 记录不含可运行模型。未知维度显示为 ?。自动识别结果来自张量关系与路径推断，可在右侧点击定位。示例注释默认关闭，只影响文字。</p>
+<p>使用 Hugging Face 时，粘贴公开模型主页地址或仓库 ID。右侧编号从 1 开始，可直接展开对应层。点击带源码线索的算子可查看匹配的代码行。注意力可展开为等价计算示意。静态图省略缓存、可选分支和部分变形。通过「保存静态结构 JSON」可离线重开。</p>
+<details><summary>第三方许可</summary><pre>@@THIRD_PARTY.txt@@</pre></details></dialog>
+<dialog id="hubDialog" class="runtime" aria-labelledby="hfTitle">
+<form id="hubForm">
+<div class="row"><h2 id="hfTitle">从 Hugging Face 加载</h2><span class="flex"></span><button type="button" id="hubClose" class="bare">关闭 ×</button></div>
+<p>输入公开模型主页地址或仓库 ID</p>
+<input id="hubURL" placeholder="https://huggingface.co/组织/模型" spellcheck="false" aria-label="模型地址" autocomplete="off" required>
+<div id="catalogTools" hidden><button type="button" id="browseFiles">浏览器静态解析</button><span class="note">仅从配置和索引推断结构</span></div>
+<div id="catalogPane" hidden><label for="catalogFile">选择权重文件</label><select id="catalogFile"></select><p class="note" id="catalogReason"></p></div>
+<div id="verifyMode" hidden><label><input id="verifyCPU" type="checkbox"> 校验静态图 · CPU Forward</label>
+<p class="note">在本机隔离进程执行仓库中的模型定义。只对可信仓库启用。自动构造输入和随机权重，不安装依赖。</p></div>
+<div id="traceMode" hidden>
+<label><input id="useForward" type="checkbox"> 执行无权重 Forward</label>
+<div id="plans">
+<label>文本 token 数<input type="number" id="tokens" min="1" max="2048" value="16"></label>
+<label>音频长度<input type="number" id="frames" min="1" max="65536" placeholder="自动"></label>
+<label>有效长度<input type="number" id="valid" min="1" max="65536" placeholder="全部"></label>
+<div class="scenarioPlan">
+<label>索引策略<select id="scenario"><option value="strict">严格追踪</option><option value="spread">模拟分散</option><option value="compact">模拟集中</option></select></label>
+<label>布尔选择序列<input id="decisions" type="text" pattern="[01]{0,64}" maxlength="64" placeholder="可选，如 01" autocomplete="off"></label>
+<small>默认在未知值处停止。模拟会指定未知浮点分数的 Top-K、Argmax 和 Max 索引。0 和 1 依次指定未知布尔值，路径仅在所选条件下成立。</small></div>
+</div>
+<p class="note" id="planNote">本机 Python 仅读取配置，自动构造单批输入并执行已安装的模型。图像尺寸由配置决定。音频长度按帧或采样点计。无预训练权重，不生成激活值。</p>
+</div>
+<p id="needService" class="note">无权重 Forward 需从终端启动 <code>nnde serve</code>，在服务页面打开此对话框。</p>
+<p class="note" id="staticNote">只读取 Hugging Face 配置、权重索引或 Safetensors 文件头。可能从 GitHub 查找公开模型源码，仅作文本分析。不会执行仓库代码或下载完整权重。</p>
+<div class="row actions"><span id="hubStatus" role="status"></span><span class="flex"></span><button id="hubLoad" class="dark">加载结构图</button></div></form></dialog>
+<dialog id="runner" class="runtime" aria-labelledby="runTitle">
+<div class="row"><h2 id="runTitle">运行推理</h2><span class="flex"></span><button id="cancelRun" class="bare">关闭 ×</button></div>
+<div class="note" id="runName"></div>
+<fieldset id="feeds">
+<div class="row actions"><strong>模型输入</strong><span class="flex"></span><button id="restoreInput" hidden>恢复内置输入</button><button id="random">示例值</button><button id="zero">全零</button><button id="archive">导入 NPZ</button><input id="npz" type="file" hidden accept=".npz"></div>
+<div id="feedRows"></div></fieldset>
+<p class="note">使用预处理后的张量。NPZ 按输入名匹配。示例值只用于检查数据流。<br>离线 CPU 推理会保留主图中间张量，大模型或长序列可能超出浏览器内存。</p>
+<div id="runStatus" role="status"></div>
+<div class="row actions"><button class="bare" id="discard" hidden>清除结果</button><span class="flex"></span><button id="execute" class="dark">运行并查看数据流</button></div>
+</dialog>
+<dialog id="valuesDialog" class="runtime" aria-labelledby="valueTitle">
+<div class="row"><h2 id="valueTitle"></h2><span class="flex"></span><button id="closeValues" class="bare">关闭 ×</button></div>
+<p id="valueMeta"></p><div class="row actions"><label>起始下标 <input id="offset" type="number" min="0"></label><button id="backPage">上一页</button><button id="nextPage">下一页</button><span class="flex"></span><button id="saveTensor">下载 NPY</button></div>
+<div id="numbers"></div></dialog>
+<dialog id="shapeDialog">
+<div class="row"><h2 id="shapeTitle"></h2><span class="flex"></span><button id="shapeClose">返回图中 ×</button></div>
+<p>按模块返回顺序列出张量形状，包括辅助输入。点击路径在原图中定位。灰色行表示本次未记录到独立算子。</p>
+<div class="row"><input id="shapeSearch" placeholder="按模块路径或类型搜索" aria-label="搜索形状记录"><label><input id="onlyChanges" type="checkbox"> 首个张量维度变化</label><span id="shapeCount"></span></div>
+<div id="shapeScroll"><table><thead><tr><th>序号</th><th>模块</th><th>输入</th><th>输出</th></tr></thead><tbody id="shapeBody"></tbody></table></div>
+</dialog>
+<div id="notice" hidden></div>
+<script type="application/json" id="torchDemo">@@torchDemo@@</script>
+<script id="data" type="application/json">@@data@@</script>
+<script>@@dagre.min.js@@</script>
+<script>@@onnx.js@@</script>
+<script>@@infer.js@@</script>
+<script>@@ir.js@@</script>
+<script>@@evidence.js@@</script>
+<script>@@model.js@@</script>
+<script type="application/octet-stream" id="ortCode">@@ort.mjs@@</script>
+<script type="application/octet-stream" id="ortBinary">@@ort.wasm.gz@@</script>
+<script type="application/octet-stream" id="layerBytes">@@blocks.onnx@@</script>
+<script type="application/octet-stream" id="demoBytes">@@example.onnx@@</script>
+<script type="text/plain" id="compression">@@fflate.min.js@@</script>
+<script type="text/plain" id="computation">@@compute.js@@</script>
+<script>@@runtime.js@@</script>
+<script>@@hfgraph.js@@</script>
+<script>@@hub.js@@</script>
+<script>@@forward.js@@</script>
+<script>@@locale.js@@</script>
+<script>@@canvas.js@@</script>
+<script>@@story.js@@</script>
+<script>@@coverage.js@@</script>
+<script>@@explore.js@@</script>
+<script type="application/json" id="galleryIndex">@@galleryIndex@@</script>
+<script type="application/octet-stream" id="galleryData">@@gallery.json.gz@@</script>
+<script>@@gallery.js@@</script>
+<script>@@diff.js@@</script>
+<script>@@debug.js@@</script>
+<script>@@app.js@@</script>
+<script type="application/octet-stream" id="modelBytes" data-title="@@bundle@@">@@modelBytes@@</script>
+<script type="application/octet-stream" id="inputBytes" data-label="@@inputLabel@@">@@inputBytes@@</script>
+<script>@@bundle.js@@</script>
+</body></html>

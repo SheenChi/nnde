@@ -1,0 +1,123 @@
+1
+00:00:00,200 --> 00:00:06,192
+Eight numbers go in. Four probabilities come out. What happens in between?
+
+2
+00:00:06,612 --> 00:00:10,525
+Open a local ONNX file to see the full model.
+
+3
+00:00:10,945 --> 00:00:16,942
+Follow the input through a projection, three blocks and the output layer.
+
+4
+00:00:17,362 --> 00:00:22,025
+Run inference with one row of eight numbers.
+
+5
+00:00:22,445 --> 00:00:28,108
+The browser runs the model and adds values to the graph.
+
+6
+00:00:28,528 --> 00:00:33,192
+Play the dataflow and follow the blue highlight.
+
+7
+00:00:33,612 --> 00:00:37,108
+The projection takes 8 features to 16.
+
+8
+00:00:37,528 --> 00:00:41,900
+The blocks change the values but keep the same shape.
+
+9
+00:00:42,320 --> 00:00:47,692
+The last of the 4 probabilities is about 0.923.
+
+10
+00:00:48,112 --> 00:00:53,900
+Expand the first block in place with the plus button.
+
+11
+00:00:54,320 --> 00:01:01,192
+One branch extracts features. The other assigns weights.
+
+12
+00:01:01,612 --> 00:01:08,317
+Mul pairs up 32 values from each branch and multiplies them.
+
+13
+00:01:08,737 --> 00:01:14,025
+Trace the first input back to the left branch.
+
+14
+00:01:14,445 --> 00:01:19,317
+Switch inputs to trace the weights on the right.
+
+15
+00:01:19,737 --> 00:01:24,067
+Inspect all 32 weights in the tensor.
+
+16
+00:01:24,487 --> 00:01:28,733
+Replace the input with zeros and run again.
+
+17
+00:01:29,153 --> 00:01:35,317
+15 of the 32 products changed.
+
+18
+00:01:35,737 --> 00:01:41,275
+Start the local server with nnde serve and open Hugging Face.
+
+19
+00:01:41,695 --> 00:01:47,400
+Paste the repository URL and enable a weight-free forward pass.
+
+20
+00:01:47,820 --> 00:01:54,650
+Synthetic inputs show paths and shapes. No activation values are recorded.
+
+21
+00:01:55,070 --> 00:01:59,483
+See where audio features enter the text decoder.
+
+22
+00:01:59,903 --> 00:02:05,817
+Open the audio encoder and inspect layer 1 of 24.
+
+23
+00:02:06,237 --> 00:02:12,275
+Run an existing PyTorch script with nnde run and capture source lines.
+
+24
+00:02:12,695 --> 00:02:19,275
+Select the residual addition to see the original code.
+
+25
+00:02:19,695 --> 00:02:24,525
+If the run stops, open the partial trace and select the failed operation.
+
+26
+00:02:24,945 --> 00:02:29,483
+The previous layer sent 4 features. The next layer expects 5.
+
+27
+00:02:29,903 --> 00:02:35,900
+Open the CAM++ Tensor Diff example to compare two runtimes.
+
+28
+00:02:36,320 --> 00:02:41,650
+983 of 1,051 ports are paired. Jump to the first mismatch.
+
+29
+00:02:42,070 --> 00:02:49,025
+At average pooling, 80 of 128 values exceed the tolerance.
+
+30
+00:02:49,445 --> 00:02:55,650
+With pooling adjusted, all paired ports pass for this input.
+
+31
+00:02:56,070 --> 00:03:02,025
+Try the built-in example and follow your own input.

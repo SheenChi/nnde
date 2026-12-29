@@ -1,0 +1,7 @@
+[
+  {"title":"CAM++","zh":"Tensor Diff","en":"Tensor Diff","swap":1,"action":["切换到对照副本","View control"]},
+  {"title":"CAM++","zh":"对照实验","en":"Control","swap":0,"action":["返回原始导出","View original"]},
+  {"title":"ECAPA-TDNN","zh":"PyTorch","en":"PyTorch"},
+  {"title":"Whisper Tiny","zh":"PyTorch","en":"PyTorch"},
+  {"title":"ResNet-18","zh":"PyTorch","en":"PyTorch"}
+]

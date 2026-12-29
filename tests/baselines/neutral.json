@@ -1,0 +1,188 @@
+[
+  104729,
+  "2.8.0",
+  "0.23.0",
+  [
+    {
+      "model": "mnasnet0_5",
+      "registered": 182,
+      "ops": 204,
+      "reads": 162,
+      "cutOps": 105,
+      "inactive": [],
+      "siblings": 140,
+      "missed": []
+    },
+    {
+      "model": "efficientnet_b0",
+      "registered": 337,
+      "ops": 289,
+      "reads": 265,
+      "cutOps": 145,
+      "inactive": [
+        [
+          8,
+          22
+        ],
+        [
+          25,
+          43
+        ],
+        [
+          66,
+          84
+        ],
+        [
+          107,
+          125
+        ],
+        [
+          168,
+          186
+        ],
+        [
+          229,
+          247
+        ],
+        [
+          310,
+          328
+        ]
+      ],
+      "siblings": 222,
+      "missed": []
+    },
+    {
+      "model": "alexnet",
+      "registered": 24,
+      "ops": 23,
+      "reads": 23,
+      "cutOps": 12,
+      "inactive": [],
+      "siblings": 20,
+      "missed": []
+    },
+    {
+      "model": "regnet_x_400mf",
+      "registered": 332,
+      "ops": 306,
+      "reads": 257,
+      "cutOps": 154,
+      "inactive": [],
+      "siblings": 210,
+      "missed": []
+    },
+    {
+      "model": "densenet121",
+      "registered": 433,
+      "ops": 553,
+      "reads": 967,
+      "cutOps": 276,
+      "inactive": [],
+      "siblings": 788,
+      "missed": []
+    },
+    {
+      "model": "squeezenet1_1",
+      "registered": 68,
+      "ops": 65,
+      "reads": 73,
+      "cutOps": 34,
+      "inactive": [],
+      "siblings": 56,
+      "missed": []
+    },
+    {
+      "model": "shufflenet_v2_x0_5",
+      "registered": 205,
+      "ops": 302,
+      "reads": 262,
+      "cutOps": 148,
+      "inactive": [],
+      "siblings": 147,
+      "missed": []
+    },
+    {
+      "model": "convnext_tiny",
+      "registered": 203,
+      "ops": 294,
+      "reads": 312,
+      "cutOps": 147,
+      "inactive": [],
+      "siblings": 155,
+      "missed": []
+    },
+    {
+      "repo": "google/electra-small-discriminator",
+      "revision": "fa8239aadc095e9164941d05878b98afe9b953c3",
+      "inputs": {
+        "input_ids": [
+          1,
+          16
+        ],
+        "attention_mask": [
+          1,
+          16
+        ]
+      },
+      "registered": 231,
+      "prefix": 230,
+      "siblings": 152,
+      "missed": [],
+      "referencePairs": "0eba37a48c6eb4421b50fce2e8543d1baad45da7a05bc1d2aac001515e58d3f2"
+    },
+    {
+      "repo": "google/flan-t5-small",
+      "revision": "0fc9ddf78a1e988dac52e2dac162b0ede4fd74ab",
+      "inputs": {
+        "input_ids": [
+          1,
+          16
+        ],
+        "decoder_input_ids": [
+          1,
+          16
+        ]
+      },
+      "registered": 381,
+      "prefix": 366,
+      "siblings": 262,
+      "missed": [],
+      "referencePairs": "5067e64bf99e6fc9857f135b56ca5ba39a0a4fe04afcbcd6d777caab5afd8344"
+    },
+    {
+      "repo": "facebook/data2vec-audio-base-960h",
+      "revision": "32331f3123e703528918aa688a9a38232d58c872",
+      "inputs": {
+        "input_values": [
+          1,
+          16000
+        ]
+      },
+      "registered": 249,
+      "prefix": 246,
+      "siblings": 202,
+      "missed": [],
+      "referencePairs": "51a0195876acb0b4874cb41cfefc69bcfc44b7aa163e08a36e466040fbf60466"
+    },
+    {
+      "repo": "facebook/opt-125m",
+      "revision": "27dcfa74d334bc871f3234de431e71c6eeba5dd6",
+      "inputs": {
+        "input_ids": [
+          1,
+          16
+        ],
+        "attention_mask": [
+          1,
+          16
+        ]
+      },
+      "registered": 140,
+      "prefix": 138,
+      "siblings": 109,
+      "missed": [],
+      "referencePairs": "94a048d4574ae8bc9954ab0b45e7212268f9acd262f7fe71f9b25166c38eaed9"
+    }
+  ]
+]

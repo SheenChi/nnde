@@ -1,0 +1,66 @@
+[
+  {
+    "repo": "At1uri/sparse-autoencoder-superposition-engine",
+    "rev": "63fd5b5406582da8cc11b05731e4aea040d0bbc3",
+    "library": "safetensors",
+    "file": "model.safetensors",
+    "weights": 5,
+    "entry": "SparseAutoencoder"
+  },
+  {
+    "repo": "nisarganag/photo-denoising-autoencoder",
+    "rev": "df7e528567c034a85b0ba622930763c259448e35",
+    "library": "pytorch",
+    "file": "model.safetensors",
+    "weights": 22,
+    "entry": "DenoisingAutoencoder"
+  },
+  {
+    "repo": "wsntxxn/cnn8rnn-audioset-sed",
+    "rev": "2b0f2977872018d2109e55c28b8453a2e07ed58e",
+    "library": null,
+    "file": "model.safetensors",
+    "weights": 67,
+    "entry": "Cnn8RnnSoundEventDetection"
+  },
+  {
+    "repo": "itznoor998/SwinIR-4x-SuperResolution",
+    "rev": "ab5e4f224fbd05cca45c4dfefafea4873150e9d5",
+    "library": "pytorch",
+    "file": "model.pth",
+    "weights": 550,
+    "entry": "SwinIR"
+  },
+  {
+    "repo": "harsha532/low-light-super-resolution",
+    "rev": "ceea89e131690af615387fbd0ef84efc99bc6b37",
+    "library": null,
+    "file": "best_model_soup.pth",
+    "weights": 110,
+    "entry": "MPR_SRNet"
+  },
+  {
+    "repo": "sp-uhh/speech-enhancement-sgmse",
+    "rev": "b6485214b3662a7f90309f397cacf1384046783c",
+    "library": "pytorch",
+    "file": "train_vb_29nqe0uh_epoch=115.ckpt",
+    "weights": 647,
+    "entry": "ScoreModel"
+  },
+  {
+    "repo": "AdityaRaikar/mpse-smoe-speech-enhancement",
+    "rev": "7b1b3e8c504006c581c6f042f2b3aaf7dd9b95ee",
+    "library": null,
+    "file": "pretrained/g_best_vb.pt",
+    "weights": 247,
+    "entry": "MPNet"
+  },
+  {
+    "repo": "ZhengPeng7/BiRefNet-matting",
+    "rev": "8f8a4ff740900da6d8115ebff754bb4daae2e4cd",
+    "library": "birefnet",
+    "file": "model.safetensors",
+    "weights": 754,
+    "entry": "BiRefNet"
+  }
+]

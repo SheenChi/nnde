@@ -1,0 +1,61 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "nnde-explorer"
+version = "0.1.0"
+description = "Explore neural network structure and tensor flow in PyTorch and ONNX"
+keywords = ["neural network visualization", "PyTorch", "ONNX viewer", "computational graph", "tensor tracing", "model debugging", "inference", "Hugging Face"]
+readme = "README.md"
+license = {file = "LICENSE"}
+requires-python = ">=3.10"
+dependencies = ["numpy>=1.24"]
+[project.optional-dependencies]
+forward = ["torch>=2.8,<2.10", "transformers>=4.57,<5"]
+forward-next = ["torch>=2.11,<2.13", "transformers>=5.6,<6"]
+torch = ["torch>=2.5"]
+diff = ["torch>=2.5","onnx>=1.16","onnxruntime>=1.18"]
+onnx = ["onnx>=1.16","onnxruntime>=1.18"]
+
+[project.scripts]
+nnde = "nnde.__main__:main"
+
+[tool.setuptools]
+include-package-data = false
+packages = ["nnde"]
+[tool.setuptools.package-data]
+nnde = [
+  "web/THIRD_PARTY.txt",
+  "web/app.js",
+  "web/blocks.onnx",
+  "web/bundle.js",
+  "web/canvas.js",
+  "web/compute.js",
+  "web/coverage.js",
+  "web/dagre.min.js",
+  "web/debug.js",
+  "web/diff.js",
+  "web/evidence.js",
+  "web/example.onnx",
+  "web/explore.js",
+  "web/fflate.min.js",
+  "web/forward.js",
+  "web/gallery-index.json",
+  "web/gallery.js",
+  "web/gallery.json.gz",
+  "web/hfgraph.js",
+  "web/hub.js",
+  "web/index.html",
+  "web/infer.js",
+  "web/ir.js",
+  "web/locale.js",
+  "web/model.js",
+  "web/onnx.js",
+  "web/ort.mjs",
+  "web/ort.wasm.gz",
+  "web/project-demo.json",
+  "web/runtime.js",
+  "web/story.js",
+  "web/ui.css"
+]
