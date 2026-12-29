@@ -1,6 +1,6 @@
 # From input to output
 
-[Watch the English demo](demo.mp4) · [Captions](tour.en.srt) · [Narration](narration.en.md) · [中文跟练](tour.zh.md) · [README](../README.md)
+[Watch the English demo](../README.md#video-demo) · [Captions](tour.en.srt) · [Narration](narration.en.md) · [中文跟练](tour.zh.md) · [README](../README.md)
 
 Both language editions use synthetic narration. The walkthrough uses captured runs, with close-ups and shortened waits. Playback speed does not reflect inference time.
 
