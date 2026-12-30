@@ -111,3 +111,78 @@ class DebugTests(unittest.TestCase):
             rec["events"][int(e["inputs"][0].split(":")[0])]["outputs"][0]["stat"][2],
             1.0,
         )
+
+
+class SpaceMetadataTests(unittest.TestCase):
+    def test_read_only_routes(self):
+        from deploy.space_server import application
+        from unittest.mock import patch
+
+        with patch("deploy.space_server.metadata") as fetch:
+            for method, path, query in [
+                ("POST", "/api/model/org/name/main", ""),
+                ("GET", "/api/model/org/name/main", "url=other"),
+                ("GET", "/api/model/org/../main", ""),
+                ("GET", "/api/model/org/name/main/config.json", ""),
+                ("GET", "/forward", ""),
+            ]:
+                status = []
+                env = dict(REQUEST_METHOD=method, PATH_INFO=path, QUERY_STRING=query)
+                application(env, lambda code, headers: status.append(code))
+                self.assertTrue(status[0].startswith("4"))
+            fetch.assert_not_called()
+
+    def test_public_header_requests(self):
+        from deploy.space_server import metadata, Problem
+        from unittest.mock import patch
+
+        revision = "a" * 40
+        header = b'{"p.weight":{"dtype":"F32","shape":[5],"data_offsets":[0,20]}}'
+        checkpoint = "model.safetensors"
+        ranges = []
+
+        class Reply:
+            def __init__(self, data, span):
+                self.data = data
+                self.status = 206 if span else 200
+                self.headers = {"Content-Range": span}
+
+            def read(self, limit):
+                return self.data[:limit]
+
+            def close(self):
+                pass
+
+        def request(req, timeout):
+            url = req.full_url
+            if "/api/models/" in url:
+                info = dict(sha=revision, siblings=[
+                    dict(rfilename=name) for name in ("config.json", checkpoint)
+                ])
+                return Reply(json.dumps(info).encode(), "")
+            self.assertIn("/" + revision + "/", url)
+            if url.endswith("config.json"):
+                return Reply(b"{}", "")
+            if url.endswith(".index.json"):
+                return Reply(b'{"weight_map":{"p.weight":"shard"}}', "")
+            span = req.get_header("Range")
+            ranges.append(span)
+            data = len(header).to_bytes(8, "little") if len(ranges) == 1 else header
+            return Reply(data, span.replace("=", " ") + "/1024" if valid else "")
+
+        with patch("deploy.space_server.urllib.request.build_opener") as build:
+            build.return_value.open.side_effect = request
+            valid = True
+            data = metadata("org/name", "main")
+            self.assertEqual(data["weights"]["p.weight"]["shape"], [5])
+            self.assertEqual(ranges, ["bytes=0-7", f"bytes=8-{len(header) + 7}"])
+            valid = False
+            ranges.clear()
+            with self.assertRaises(Problem):
+                metadata("org/name", "main")
+            self.assertEqual(ranges, ["bytes=0-7"])
+            checkpoint = "model.safetensors.index.json"
+            ranges.clear()
+            data = metadata("other/unknown", "v1")
+            self.assertEqual(data["weights"]["p.weight"], "shard")
+            self.assertEqual(ranges, [])
