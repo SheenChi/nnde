@@ -1,7 +1,6 @@
 // Only the explicit import action makes network requests. Never evaluate
 // repository code or fetch a checkpoint as a fallback for missing metadata.
 const hub = (() => {
-  const origin = "https://huggingface.co/";
   const part = /^[a-zA-Z0-9_][\w.-]*$/;
   function repo(value) {
     const s = value.trim().replace(/\/+$/, "");
@@ -31,23 +30,45 @@ const hub = (() => {
     );
     return hits.length === 1 ? hits[0] : null;
   }
-  async function fetchModel(input, signal, progress = () => {}) {
+  async function fetchModel(
+    input,
+    signal,
+    progress = () => {},
+    mirror = false,
+  ) {
+    const origin = mirror
+      ? "https://hf-mirror.com/"
+      : "https://huggingface.co/";
     const { id, revision } = repo(input);
+    const hosted =
+      typeof document !== "undefined" &&
+      document.body?.dataset.hubService === "1";
     const audit = [];
     const archive =
+      !hosted &&
+      !mirror &&
       typeof document !== "undefined" &&
       document.getElementById("hubSnapshots");
     const entries = archive ? JSON.parse(archive.textContent) : [];
     const request = { id, revision };
     const fallback = snapshot(request, null, entries);
-    async function get(url, limit = 1024 * 1024, range = null) {
+    async function get(
+      url,
+      limit = 1024 * 1024,
+      range = null,
+      service = false,
+    ) {
       signal.throwIfAborted();
       const ctl = new AbortController();
       const cancel = () => ctl.abort();
       signal.addEventListener("abort", cancel, { once: true });
       const timer = setTimeout(
         cancel,
-        fallback && url.startsWith(origin + "api/") ? 5000 : 18000,
+        service
+          ? 50000
+          : fallback && url.startsWith(origin + "api/")
+            ? 5000
+            : 18000,
       );
       try {
         const res = await fetch(url, {
@@ -58,6 +79,14 @@ const hub = (() => {
           headers: range ? { Range: "bytes=" + range } : {},
         });
         if (!res.ok) {
+          if (service) {
+            const info = await res.json().catch(() => null);
+            throw Error(
+              "Space HTTP " +
+                res.status +
+                (info?.error ? " · " + info.error : ""),
+            );
+          }
           ctl.abort();
           throw Object.assign(Error("HTTP " + res.status), {
             status: res.status,
@@ -88,7 +117,12 @@ const hub = (() => {
         }
         if (range && length !== limit)
           throw Error(message("Truncated Safetensors header", "文件头不完整"));
-        audit.push({ url, bytes: length, range });
+        audit.push({
+          url,
+          bytes: length,
+          range,
+          commit: res.headers.get("X-Repo-Commit"),
+        });
         const bytes = new Uint8Array(length);
         let start = 0;
         for (const chunk of chunks) {
@@ -103,10 +137,15 @@ const hub = (() => {
             Error(
               error.name === "AbortError"
                 ? message("Request timed out", "读取超时")
-                : message(
-                    "Browser could not reach the Hub. Check network or browser restrictions.",
-                    "浏览器无法连接模型仓库，请检查网络或浏览器访问限制。",
-                  ),
+                : service
+                  ? message(
+                      "Space metadata service unavailable",
+                      "Space 元数据服务不可用",
+                    )
+                  : message(
+                      "Browser could not reach the Hub. Check network or browser restrictions.",
+                      "浏览器无法连接模型仓库，请检查网络或浏览器访问限制。",
+                    ),
             ),
             { unavailable: true },
           );
@@ -124,18 +163,46 @@ const hub = (() => {
         return null;
       }
     };
+    if (hosted) {
+      progress(
+        message(
+          "Reading public metadata via Space…",
+          "通过 Space 读取公开模型元数据…",
+        ),
+      );
+      const url = "/api/model/" + id + "/" + revision;
+      const data = JSON.parse(await get(url, 24 * 1024 ** 2, null, true));
+      if (
+        data.id !== id ||
+        !sha.test(data.revision) ||
+        (sha.test(revision) && revision !== data.revision)
+      )
+        throw Error(message("Revision mismatch", "模型版本不符"));
+      // Only optional GitHub source lookup remains in the browser.
+      if (!data.src) {
+        audit.length = 0;
+        data.src = await optional(() =>
+          source(data.config, new Set(), null, data.card),
+        );
+        data.audit.push(...audit);
+      }
+      delete data.card;
+      signal.throwIfAborted();
+      return data;
+    }
     progress("读取模型配置和文件清单…");
     let api;
     try {
-      api = JSON.parse(
-        await get(
-          origin +
-            "api/models/" +
-            id +
-            (revision === "main" ? "" : "/revision/" + revision),
-          4 * 1024 ** 2,
-        ),
-      );
+      if (!mirror)
+        api = JSON.parse(
+          await get(
+            origin +
+              "api/models/" +
+              id +
+              (revision === "main" ? "" : "/revision/" + revision),
+            4 * 1024 ** 2,
+          ),
+        );
     } catch (error) {
       signal.throwIfAborted();
       if (
@@ -150,8 +217,8 @@ const hub = (() => {
       throw Error(message("Revision mismatch", "模型版本不符"));
     const saved = pinned && snapshot(request, pinned, entries);
     if (saved) return { snapshot: saved, offline: false };
-    const rev = pinned || revision;
-    const base = origin + id + "/raw/" + rev + "/";
+    let rev = pinned || revision;
+    let base = origin + id + "/raw/" + rev + "/";
     const files = new Set((api?.siblings || []).map((x) => x.rfilename));
     let config;
     try {
@@ -166,7 +233,18 @@ const hub = (() => {
           : error.message;
       throw Error("config.json · " + detail);
     }
-    async function source() {
+    const resolved = audit.at(-1)?.commit;
+    if (sha.test(resolved)) {
+      if (sha.test(rev) && rev !== resolved)
+        throw Error(message("Revision mismatch", "模型版本不符"));
+      rev = resolved;
+      base = origin + id + "/raw/" + rev + "/";
+    }
+    if (mirror && !sha.test(rev))
+      throw Error(
+        message("Mirror did not identify the revision", "镜像未返回版本号"),
+      );
+    async function source(config, files, base, cardText) {
       const modelType = config.model_type;
       if (!part.test(modelType) || typeof modelType !== "string") return null;
       const stem = modelType.replace(/-/g, "_");
@@ -187,7 +265,7 @@ const hub = (() => {
       // matching project name, and restrict tree and source reads to GitHub.
       const external = await optional(async () => {
         if (files.size && !files.has("README.md")) return null;
-        const card = await get(base + "README.md");
+        const card = base ? await get(base + "README.md") : cardText || "";
         const normalize = (s) => s.toLowerCase().replace(/[^a-z0-9]/g, "");
         const refs = [
           ...card.matchAll(/https:\/\/github\.com\/([\w-]+)\/([\w.-]+)/gi),
@@ -244,6 +322,13 @@ const hub = (() => {
         const idx = files.size ? await read() : await optional(read);
         if (idx?.weight_map) return { file, weights: idx.weight_map };
       }
+      if (!files.size) {
+        const legacy = "pytorch_model.bin.index.json";
+        const idx = await optional(async () =>
+          JSON.parse(await get(base + legacy, 12 * 1024 ** 2)),
+        );
+        if (idx?.weight_map) return { file: legacy, weights: idx.weight_map };
+      }
       if (files.size && !files.has("model.safetensors")) return null;
       const url = origin + id + "/resolve/" + rev + "/model.safetensors";
       const buf = await get(url, 8, "0-7");
@@ -257,8 +342,8 @@ const hub = (() => {
     }
     progress("读取权重目录并静态分析公开源码…");
     const [idx, src] = await Promise.all([
-      files.size ? index() : optional(index),
-      optional(source),
+      index(),
+      optional(() => source(config, files, base)),
     ]);
     signal.throwIfAborted();
     if (!idx)
@@ -316,10 +401,35 @@ const hub = (() => {
       if ($("hubURL").reportValidity())
         $("hubForm").onsubmit({ preventDefault() {}, browserOnly: true });
     };
+    const mirror = document.createElement("button");
+    const allowMirror = document.body.dataset.hubMirror === "1";
+    if (allowMirror) {
+      mirror.type = "button";
+      mirror.onclick = () => {
+        if ($("hubURL").reportValidity())
+          $("hubForm").onsubmit({ preventDefault() {}, useMirror: true });
+      };
+      $("hubLoad").before(mirror);
+    }
     const show = () => {
+      if (allowMirror) {
+        mirror.textContent = message(
+          "Load via hf-mirror.com",
+          "通过 hf-mirror.com 加载",
+        );
+        $("staticNote").textContent = message(
+          "Load graph contacts Hugging Face. If blocked, choose the third-party mirror to share the public repository ID and revision with hf-mirror.com. Mirror data can lag behind the Hub. No full weights or model code execution.",
+          "默认直连 Hugging Face。若受限，可选择第三方镜像，将公开仓库名和版本发送至 hf-mirror.com。镜像可能有延迟。不会下载完整权重或执行模型代码。",
+        );
+      }
       stop();
       verify.checked = false;
       mode.onchange();
+      if (document.body.dataset.hubService === "1")
+        $("staticNote").textContent = message(
+          "The Space reads public Hub metadata for this repository and revision. Optional source lookup uses GitHub. Local files stay in your browser. No model code runs.",
+          "Space 服务端按仓库和版本读取公开元数据，浏览器可能从 GitHub 查找源码。本地文件留在浏览器，不执行模型代码。",
+        );
       dialog.showModal();
       $("hubURL").focus();
     };
@@ -338,6 +448,7 @@ const hub = (() => {
       const ctl = (active = new AbortController());
       const status = $("hubStatus");
       const busy = (on) => {
+        mirror.disabled = on;
         $("browseFiles").disabled =
           $("catalogFile").disabled =
           $("hubLoad").disabled =
@@ -447,6 +558,7 @@ const hub = (() => {
               $("hubURL").value,
               ctl.signal,
               (msg) => (status.textContent = msg),
+              allowMirror && e.useMirror === true,
             );
             if (data.snapshot) {
               const entry = data.snapshot;
@@ -493,7 +605,11 @@ const hub = (() => {
                 status.textContent = "";
                 return;
               }
-            } else doc = hfGraph(data);
+            } else {
+              doc = hfGraph(data);
+              if (allowMirror && e.useMirror)
+                doc.engine = "hf-mirror.com · " + data.revision.slice(0, 10);
+            }
           } catch (error) {
             if (!local || ctl.signal.aborted) throw error;
             doc = await readCatalog(
