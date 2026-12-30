@@ -14,6 +14,7 @@ deploy/fixtures.py
 deploy/github-topics.txt
 deploy/public-files.txt
 deploy/release.py
+deploy/space_server.py
 docs/architecture.md
 docs/automatic-audit.md
 docs/automatic-forward.md
