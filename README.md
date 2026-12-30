@@ -24,6 +24,10 @@ To reproduce the tour, open [blocks.onnx](nnde/web/blocks.onnx) and run it with 
 
 ## Open a Hugging Face model
 
+In the [public Space](https://huggingface.co/spaces/sheenchi/nnde), **Load graph** uses Hugging Face directly. If that connection fails, **Load via hf-mirror.com** sends the public repository ID and revision to a third-party mirror for this import only. Check the reported commit before comparing results. A mirror can lag behind the Hub. Both options read live metadata and may look up public source text on GitHub.
+
+For deployments with CPU capacity, run `python -m deploy.build_space out --docker` and publish the contents of the new directory. The browser asks the Space for public metadata over a same-origin API. Only a root config with a supported shard index or Safetensors header is supported. The Space has no Python execution or upload endpoint. Omit `--docker` for static hosting.
+
 Paste the repository URL into **Hugging Face**. Available metadata may only establish a parameter tree. For supported models, run `nnde serve` with the trusted model implementation installed and choose weight-free Forward. The recorded path and shapes are for synthetic inputs. Activation values require actual inference.
 
 ## Trace your project
