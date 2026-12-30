@@ -31,6 +31,12 @@ python -m nnde viewer -o viewer.html
 | 已有 PyTorch 项目 | `nnde run` 启动原脚本 | 该输入实际经过的模块、算子、源码位置和张量采样 |
 | PyTorch 模型与对应的 ONNX 文件 | `nnde diff` 对比 PyTorch 与 ONNX | 已配对张量的差异和最早观测到的超差位置 |
 
+## 从 Hugging Face 实时读取模型
+
+在[在线演示](https://huggingface.co/spaces/sheenchi/nnde)中选择 **Hugging Face**，粘贴公开仓库 ID 或完整链接。**加载结构图** 默认直连 Hugging Face。如果网络受限，点击 **通过 hf-mirror.com 加载**，仅本次向第三方镜像发送公开仓库名和版本。镜像可能有延迟，请核对提交号。两种方式均实时读取元数据，也可能向 GitHub 查询公开源码。静态结构无法证明执行顺序或实际张量值。
+
+如果自托管环境有可用的 CPU 算力，运行 `python -m deploy.build_space out --docker`，将新目录里的文件部署到 Space。浏览器通过同源接口读取模型根目录配置、分片索引或 Safetensors 文件头。该服务不接受用户文件，也不执行仓库代码。省略 `--docker` 即可生成静态页面。
+
 ## 在结构图上跟踪张量
 
 ![ONNX 实测，两个分支在 Mul 汇合，右侧对照选中端口的数值](docs/debugger.png)
