@@ -157,6 +157,51 @@ async function checkImports() {
     };
     await assert.rejects(run(id), /文件头/);
   }
+  // The same archive must never satisfy a live service or mirror request.
+  context.document.body = { dataset: { hubService: "1" } };
+  requests.length = 0;
+  respond = () =>
+    Response.json({
+      id,
+      revision,
+      config: {},
+      weights: { "p.weight": "s" },
+      audit: [],
+    });
+  const hosted = await run(homepage);
+  assert.equal(hosted.weights["p.weight"], "s");
+  assert.deepEqual(requests, ["/api/model/acme/sound/main"]);
+  respond = () => Response.json({ error: "public only" }, { status: 403 });
+  await assert.rejects(run(id), /Space HTTP 403.*public only/);
+  context.document.body.dataset = { hubMirror: "1" };
+  requests.length = 0;
+  respond = (url) => {
+    if (url.endsWith("config.json"))
+      return Response.json({}, { headers: { "X-Repo-Commit": other } });
+    return Response.json({ weight_map: { "p.weight": "shard" } });
+  };
+  const mirrored = await importer.fetchModel(
+    homepage,
+    new AbortController().signal,
+    undefined,
+    true,
+  );
+  assert.equal(mirrored.revision, other);
+  assert.deepEqual(requests, [
+    "https://hf-mirror.com/acme/sound/raw/main/config.json",
+    "https://hf-mirror.com/acme/sound/raw/" +
+      other +
+      "/model.safetensors.index.json",
+  ]);
+  requests.length = 0;
+  respond = () => {
+    throw new TypeError("blocked");
+  };
+  await assert.rejects(run("another/model"), /Browser/);
+  assert.ok(requests.every((url) => url.startsWith("https://huggingface.co/")));
+  console.log(
+    "Live service, pinned mirror and no automatic third-party fallback OK",
+  );
   console.log(
     "Hub identity, offline trace, permissions, cancellation, revision and byte ranges OK",
   );
